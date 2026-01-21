@@ -1,14 +1,13 @@
-﻿/* Company Asset: Abstract class representing a Company Asset */
+﻿/* Company Asset */
 
 using System.ComponentModel.DataAnnotations.Schema;
 
 namespace AssetTrackingEFC
 {
-    public abstract class CompanyAsset
+    public class CompanyAsset
     {
         public int Id { get; set; }
-        public CompanyOffice Office { get; set; }
-        public string Type { get; set; }
+        public string Category { get; set; }
         public string BrandName { get; set; }
         public string ModelName { get; set; }
         public DateTime PurchaseDate { get; set; }
@@ -18,6 +17,8 @@ namespace AssetTrackingEFC
 
         [Column(TypeName = "decimal(18,2)")]
         public decimal PriceInLocalCurrency { get; set; }
+        public int OfficeId { get; set; }
+        public CompanyOffice Office { get; set; }
 
     }
 }
