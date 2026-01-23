@@ -10,10 +10,10 @@ namespace AssetTrackingEFC
     internal class Utilities
     {
         // Print statement in color
-        public static void PrintStatementInColor(string Statement, ConsoleColor Color)
+        public static void PrintStatementInColor(string statement, ConsoleColor color)
         {
-            Console.ForegroundColor = Color;
-            Console.WriteLine(Statement);
+            Console.ForegroundColor = color;
+            Console.WriteLine(statement);
             Console.ResetColor();
         }
 
@@ -43,41 +43,41 @@ namespace AssetTrackingEFC
         }
 
         // Format string input
-        public static string FormatStringInput(string Input)
+        public static string FormatStringInput(string input)
         {
-            Input = Input.ToLower();
-            return char.ToUpper(Input[0]) + Input.Substring(1);
+            input = input.ToLower();
+            return char.ToUpper(input[0]) + input.Substring(1);
         }
 
         // Convert price from USD to local currency
-        public static decimal GetPriceInLocalCurrency(decimal PriceInUSD, decimal ExchangeRate)
+        public static decimal GetPriceInLocalCurrency(decimal priceInUSD, decimal exchangeRate)
         {
-            if (ExchangeRate == 1.0m)
+            if (exchangeRate == 1.0m)
             {
-                return PriceInUSD;
+                return priceInUSD;
             }
             else
             {
-                decimal PriceInLocalCurrency = PriceInUSD * ExchangeRate;
-                return Math.Round(PriceInLocalCurrency, 2);
+                decimal priceInLocalCurrency = priceInUSD * exchangeRate;
+                return Math.Round(priceInLocalCurrency, 2);
             }
         }
 
-        public static string CalculateEndOfLife(DateTime AssetPurchaseDate)
+        public static string CalculateEndOfLife(DateTime assetPurchaseDate)
         {
-            DateTime EndOfLifeDate = AssetPurchaseDate.AddYears(3);
-            DateTime Now = DateTime.Now;
-            TimeSpan TimeUntilEndOfLife = EndOfLifeDate - Now;
+            DateTime endOfLifeDate = assetPurchaseDate.AddYears(3);
+            DateTime now = DateTime.Now;
+            TimeSpan timeUntilEndOfLife = endOfLifeDate - now;
 
             // Determine if EndOfLifeDate is within the next 3 or 6 months
-            bool IsLessThanThreeMonthsAway = EndOfLifeDate <= Now.AddMonths(3);
-            bool IsLessThanSixMonthsAway = EndOfLifeDate <= Now.AddMonths(6);
+            bool isLessThanThreeMonthsAway = endOfLifeDate <= now.AddMonths(3);
+            bool isLessThanSixMonthsAway = endOfLifeDate <= now.AddMonths(6);
 
-            if (IsLessThanThreeMonthsAway)
+            if (isLessThanThreeMonthsAway)
             {
                 return "Red";
             }
-            else if (IsLessThanSixMonthsAway)
+            else if (isLessThanSixMonthsAway)
             {
                 return "Yellow";
             }

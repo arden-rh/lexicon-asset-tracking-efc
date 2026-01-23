@@ -25,6 +25,11 @@ namespace AssetTrackingEFC
             Utilities.PrintStatementInColor("Invalid option. Please try again.", ConsoleColor.Red);
         }
 
+        public static void DisplayReturnToMenuMessage(string prompt = "Quit")
+        {
+            Utilities.PrintStatementInColor($"\n{prompt}, returning to menu.", ConsoleColor.DarkCyan);
+        }
+
         /* Menu Display */
 
         // Display the main menu options
@@ -96,12 +101,12 @@ namespace AssetTrackingEFC
         public static void HandleCompanyAssetMenu(AssetManager assetManager, AssetRepository repository)
         {
             bool inListMenu = true;
-            var Assets = repository.GetAllAssets();
+            var assets = repository.GetAllAssets();
 
             while (inListMenu)
             {
                 Console.Clear();
-                GetListOfAllCompanyAssets(Assets);
+                GetListOfAllCompanyAssets(assets);
                 DisplayListMenu();
 
                 string listMenuChoice = InputHelper.GetUserInput("Enter your choice: ");
@@ -114,22 +119,22 @@ namespace AssetTrackingEFC
                 {
                     case "1":
                         // Sort by Purchase Date
-                        Assets = repository.GetAssetsSortedByPurchaseDate();
+                        assets = repository.GetAssetsSortedByPurchaseDate();
                         break;
                     case "2":
                         // Filter to show only Yellow Assets
-                        Assets = repository.GetAllAssets().Where(a => Utilities.CalculateEndOfLife(a.PurchaseDate) == "Yellow").ToList();
+                        assets = repository.GetAllAssets().Where(a => Utilities.CalculateEndOfLife(a.PurchaseDate) == "Yellow").ToList();
                         break;
                     case "3":
                         // Filter to show only Red Assets
-                        Assets = repository.GetAllAssets().Where(a => Utilities.CalculateEndOfLife(a.PurchaseDate) == "Red").ToList();
+                        assets = repository.GetAllAssets().Where(a => Utilities.CalculateEndOfLife(a.PurchaseDate) == "Red").ToList();
                         break;
                     case "4":
-                        Assets = repository.GetAllAssets(); // Reset to default view (sorted by Office then Date)
+                        assets = repository.GetAllAssets(); // Reset to default view (sorted by Office then Date)
                         break;
                     case "5":
                         HandleAssetManipulationMenu(assetManager, repository);
-                        Assets = repository.GetAllAssets(); // Refresh the asset list after manipulation
+                        assets = repository.GetAllAssets(); // Refresh the asset list after manipulation
                         break;
                     case "6":
                         inListMenu = false;
@@ -152,9 +157,9 @@ namespace AssetTrackingEFC
             {
                 Console.Clear();
 
-                var Assets = repository.GetAllAssets();
+                var assets = repository.GetAllAssets();
 
-                GetListOfAllCompanyAssets(Assets, true);
+                GetListOfAllCompanyAssets(assets, true);
                 DisplayCompanyAssetMenu();
                 string assetMenuChoice = InputHelper.GetUserInput("Enter your choice: ");
 
@@ -193,11 +198,11 @@ namespace AssetTrackingEFC
 
             while (inOfficeMenu)
             {
-                var Offices = repository.GetAllOffices();
+                var offices = repository.GetAllOffices();
 
                 Console.Clear();
-                GetListOfCompanyOffices(Offices);
-                DisplayCompanyOfficesMenu(Offices);
+                GetListOfCompanyOffices(offices);
+                DisplayCompanyOfficesMenu(offices);
 
                 string officeChoice = InputHelper.GetUserInput("Enter your choice: ");
 
@@ -212,9 +217,9 @@ namespace AssetTrackingEFC
                     case "2":
                     case "3":
                         int officeIndex = int.Parse(officeChoice) - 1;
-                        if (officeIndex >= 0 && officeIndex < Offices.Count)
+                        if (officeIndex >= 0 && officeIndex < offices.Count)
                         {
-                            HandleSelectedOfficeMenu(assetManager, repository, Offices[officeIndex]);
+                            HandleSelectedOfficeMenu(assetManager, repository, offices[officeIndex]);
                         }
                         else
                         {
@@ -324,32 +329,32 @@ namespace AssetTrackingEFC
             {
 
                 // Format decimals to 2 decimal places
-                string PriceInUSD = asset.PriceInUSD.ToString("F2");
-                string PriceInLocalCurrency = asset.PriceInLocalCurrency.ToString("F2");
+                string priceInUSD = asset.PriceInUSD.ToString("F2");
+                string priceInLocalCurrency = asset.PriceInLocalCurrency.ToString("F2");
 
                 // Format date to yyyy-MM-dd
-                string PurchaseDate = asset.PurchaseDate.ToString("yyyy-MM-dd");
+                string purchaseDate = asset.PurchaseDate.ToString("yyyy-MM-dd");
 
                 if (Utilities.CalculateEndOfLife(asset.PurchaseDate) == "Red")
                 {
                     if (showIds)
-                        Utilities.PrintStatementInColor($"{asset.Id,-5}{asset.Category,-12}{asset.BrandName,-11}{asset.ModelName,-20}{asset.Office.Location,-13}{PurchaseDate,-15}{PriceInUSD,-15}{asset.Office.CurrencyCode,-12}{PriceInLocalCurrency,-15}", ConsoleColor.Red);
+                        Utilities.PrintStatementInColor($"{asset.Id,-5}{asset.Category,-12}{asset.BrandName,-11}{asset.ModelName,-20}{asset.Office.Location,-13}{purchaseDate,-15}{priceInUSD,-15}{asset.Office.CurrencyCode,-12}{priceInLocalCurrency,-15}", ConsoleColor.Red);
                     else
-                        Utilities.PrintStatementInColor($"{asset.Category,-12}{asset.BrandName,-11}{asset.ModelName,-20}{asset.Office.Location,-13}{PurchaseDate,-15}{PriceInUSD,-15}{asset.Office.CurrencyCode,-12}{PriceInLocalCurrency,-15}", ConsoleColor.Red);
+                        Utilities.PrintStatementInColor($"{asset.Category,-12}{asset.BrandName,-11}{asset.ModelName,-20}{asset.Office.Location,-13}{purchaseDate,-15}{priceInUSD,-15}{asset.Office.CurrencyCode,-12}{priceInLocalCurrency,-15}", ConsoleColor.Red);
                 }
                 else if (Utilities.CalculateEndOfLife(asset.PurchaseDate) == "Yellow")
                 {
                     if (showIds)
-                        Utilities.PrintStatementInColor($"{asset.Id,-5}{asset.Category,-12}{asset.BrandName,-11}{asset.ModelName,-20}{asset.Office.Location,-13}{PurchaseDate,-15}{PriceInUSD,-15}{asset.Office.CurrencyCode,-12}{PriceInLocalCurrency,-15}", ConsoleColor.Yellow);
+                        Utilities.PrintStatementInColor($"{asset.Id,-5}{asset.Category,-12}{asset.BrandName,-11}{asset.ModelName,-20}{asset.Office.Location,-13}{purchaseDate,-15}{priceInUSD,-15}{asset.Office.CurrencyCode,-12}{priceInLocalCurrency,-15}", ConsoleColor.Yellow);
                     else
-                        Utilities.PrintStatementInColor($"{asset.Category,-12}{asset.BrandName,-11}{asset.ModelName,-20}{asset.Office.Location,-13}{PurchaseDate,-15}{PriceInUSD,-15}{asset.Office.CurrencyCode,-12}{PriceInLocalCurrency,-15}", ConsoleColor.Yellow);
+                        Utilities.PrintStatementInColor($"{asset.Category,-12}{asset.BrandName,-11}{asset.ModelName,-20}{asset.Office.Location,-13}{purchaseDate,-15}{priceInUSD,-15}{asset.Office.CurrencyCode,-12}{priceInLocalCurrency,-15}", ConsoleColor.Yellow);
                 }
                 else
                 {
                     if (showIds)
-                        Console.WriteLine($"{asset.Id,-5}{asset.Category,-12}{asset.BrandName,-11}{asset.ModelName,-20}{asset.Office.Location,-13}{PurchaseDate,-15}{PriceInUSD,-15}{asset.Office.CurrencyCode,-12}{PriceInLocalCurrency,-15}");
+                        Console.WriteLine($"{asset.Id,-5}{asset.Category,-12}{asset.BrandName,-11}{asset.ModelName,-20}{asset.Office.Location,-13}{purchaseDate,-15}{priceInUSD,-15}{asset.Office.CurrencyCode,-12}{priceInLocalCurrency,-15}");
                     else
-                        Console.WriteLine($"{asset.Category,-12}{asset.BrandName,-11}{asset.ModelName,-20}{asset.Office.Location,-13}{PurchaseDate,-15}{PriceInUSD,-15}{asset.Office.CurrencyCode,-12}{PriceInLocalCurrency,-15}");
+                        Console.WriteLine($"{asset.Category,-12}{asset.BrandName,-11}{asset.ModelName,-20}{asset.Office.Location,-13}{purchaseDate,-15}{priceInUSD,-15}{asset.Office.CurrencyCode,-12}{priceInLocalCurrency,-15}");
                 }
             }
         }
@@ -404,7 +409,5 @@ namespace AssetTrackingEFC
             Console.WriteLine($"Total Value in Local Currency ({office.CurrencyCode}): {office.TotalValueInLocalCurrency.ToString("F2")}");
             Utilities.PrintStatementInColor("-------------------------------------------------", ConsoleColor.Cyan);
         }
-
-
     }
 }

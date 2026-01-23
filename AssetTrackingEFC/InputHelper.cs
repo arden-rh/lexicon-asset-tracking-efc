@@ -62,19 +62,19 @@ namespace AssetTrackingEFC
             do
             {
                 Console.Write($"Enter a {fieldName} (YYYY-MM-DD): ");
-                string Input = Console.ReadLine().Trim();
+                string input = Console.ReadLine().Trim();
 
                 // Check for quit command
-                if (IsQuitCommand(Input))
+                if (IsQuitCommand(input))
                 {
                     isQuit = true;
                     return default;
                 }
                 // Error handling for empty input
-                if (IsInputFieldEmpty(Input)) continue;
+                if (IsInputFieldEmpty(input)) continue;
 
                 // Try to parse the date
-                if (!DateTime.TryParse(Input, out inputDate))
+                if (!DateTime.TryParse(input, out inputDate))
                 {
                     Utilities.PrintStatementInColor($"Invalid {fieldName}. Please enter a valid date.", ConsoleColor.Red);
                     continue;
@@ -101,19 +101,19 @@ namespace AssetTrackingEFC
                 Console.Write($"Enter a {fieldName}");
                 Utilities.PrintStatementInColor($"\nCurrent Value: {previousDate.ToString("yyyy-MM-dd")}", ConsoleColor.DarkGray);
                 Console.Write("New Date [YYYY-MM-DD]: ");
-                string Input = Console.ReadLine().Trim();
+                string input = Console.ReadLine().Trim();
 
                 // Check for quit command
-                if (IsQuitCommand(Input))
+                if (IsQuitCommand(input))
                 {
                     isQuit = true;
                     return default;
                 }
                 // Accept previous input if user presses Enter
-                if (string.IsNullOrWhiteSpace(Input)) return previousDate;
+                if (string.IsNullOrWhiteSpace(input)) return previousDate;
 
                 // Try to parse the date
-                if (!DateTime.TryParse(Input, out inputDate))
+                if (!DateTime.TryParse(input, out inputDate))
                 {
                     Utilities.PrintStatementInColor($"Invalid {fieldName}. Please enter a valid date.", ConsoleColor.Red);
                     continue;
@@ -165,43 +165,43 @@ namespace AssetTrackingEFC
         public static string GetValidatedStringInput(string prompt, List<string> validInputs, out bool isQuit)
         {
             isQuit = false;
-            string Input = string.Empty;
+            string input = string.Empty;
 
             do
             {
                 Console.Write($"{prompt}: ");
-                Input = Console.ReadLine().Trim();
+                input = Console.ReadLine().Trim();
 
                 // Check for quit command
-                if (IsQuitCommand(Input))
+                if (IsQuitCommand(input))
                 {
                     isQuit = true;
                     return null;
                 }
                 // Error handling for empty input
-                if (IsInputFieldEmpty(Input))
+                if (IsInputFieldEmpty(input))
                 {
                     continue;
                 }
 
                 foreach (string validInput in validInputs)
                 {
-                    if (Input.Equals(validInput, StringComparison.OrdinalIgnoreCase))
+                    if (input.Equals(validInput, StringComparison.OrdinalIgnoreCase))
                     {
-                        Input = validInput; // Normalize to the valid input casing
-                        return Input;
+                        input = validInput; // Normalize to the valid input casing
+                        return input;
                     }
                 }
 
                 // Validate against the list of valid inputs
-                if (!validInputs.Contains(Input))
+                if (!validInputs.Contains(input))
                 {
                     Console.ForegroundColor = ConsoleColor.Red;
                     Console.WriteLine($"Invalid input. Please enter one of the following: {string.Join(" | ", validInputs)}");
                     Console.ForegroundColor = ConsoleColor.White;
                     continue;
                 }
-                return Input;
+                return input;
 
             } while (true);
         }
@@ -210,26 +210,26 @@ namespace AssetTrackingEFC
         public static string GetValidatedStringInput(string prompt, string previousInput, out bool isQuit)
         {
             isQuit = false;
-            string Input = string.Empty;
+            string input = string.Empty;
 
             do
             {
                 Console.WriteLine($"{prompt}");
                 Utilities.PrintStatementInColor($"Current Value: {previousInput}", ConsoleColor.DarkGray);
                 Console.Write("New Value: ");
-                Input = Console.ReadLine().Trim();
+                input = Console.ReadLine().Trim();
 
                 // Check for quit command
-                if (IsQuitCommand(Input))
+                if (IsQuitCommand(input))
                 {
                     isQuit = true;
                     return null;
                 }
 
                 // Accept previous input if user presses Enter
-                if (string.IsNullOrWhiteSpace(Input)) return previousInput;
+                if (string.IsNullOrWhiteSpace(input)) return previousInput;
 
-                return Input;
+                return input;
 
             } while (true);
         }

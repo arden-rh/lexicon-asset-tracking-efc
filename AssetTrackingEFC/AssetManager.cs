@@ -13,12 +13,12 @@
 
         public void AddCompanyAsset()
         {
-            var Offices = _repository.GetAllOffices();
-            CompanyAsset NewAsset = GatherAssetDetails(Offices);
+            var offices = _repository.GetAllOffices();
+            CompanyAsset newAsset = GatherAssetDetails(offices);
 
-            if (NewAsset != null)
+            if (newAsset != null)
             {
-                _repository.AddAsset(NewAsset);
+                _repository.AddAsset(newAsset);
                 Utilities.PrintStatementInColor("\nNew Company Asset added successfully.", ConsoleColor.Green);
                 InputHelper.PressKeyToContinue();
             }
@@ -26,11 +26,11 @@
 
         public void AddCompanyAssetToOffice(CompanyOffice office)
         {
-            CompanyAsset NewAsset = GatherDetailsForCompanyAssetToOffice(office);
+            CompanyAsset newAsset = GatherDetailsForCompanyAssetToOffice(office);
 
-            if (NewAsset != null)
+            if (newAsset != null)
             {
-                _repository.AddAsset(NewAsset);
+                _repository.AddAsset(newAsset);
                 Utilities.PrintStatementInColor("\nNew Company Asset added successfully.", ConsoleColor.Green);
                 InputHelper.PressKeyToContinue();
             }
@@ -38,13 +38,13 @@
 
         public void UpdateCompanyAsset()
         {
-            var Offices = _repository.GetAllOffices();
-            var Assets = _repository.GetAllAssets();
-            CompanyAsset UpdatedAsset = GatherAssetDetailsToUpdate(Assets, Offices);
+            var offices = _repository.GetAllOffices();
+            var assets = _repository.GetAllAssets();
+            CompanyAsset updatedAsset = GatherAssetDetailsToUpdate(assets, offices);
 
-            if (UpdatedAsset != null)
+            if (updatedAsset != null)
             {
-                _repository.UpdateAsset(UpdatedAsset);
+                _repository.UpdateAsset(updatedAsset);
                 Utilities.PrintStatementInColor("\nCompany Asset updated successfully.", ConsoleColor.Green);
                 InputHelper.PressKeyToContinue();
             }
@@ -52,22 +52,29 @@
 
         public void RemoveCompanyAsset()
         {
-            var Assets = _repository.GetAllAssets();
+            int assetToRemoveId = HandleAssetToRemove();
 
-            int AssetToRemoveId = HandleAssetToRemove();
+            if (assetToRemoveId == -10) return;
 
-            if (AssetToRemoveId < 0)
+            if (assetToRemoveId < 0)
             {
-                Utilities.PrintStatementInColor("\nThe asset could not be found, returning to menu.", ConsoleColor.Red);
+                ConsoleUI.DisplayReturnToMenuMessage("The asset could not be found");
+                InputHelper.PressKeyToContinue();
+                return;
             }
 
-            CompanyAsset AssetToRemove = _repository.GetAssetById(AssetToRemoveId);
+            CompanyAsset assetToRemove = _repository.GetAssetById(assetToRemoveId);
 
-
-            if (AssetToRemove != null)
+            if (assetToRemove == null)
             {
-                _repository.RemoveAsset(AssetToRemoveId);
-                Utilities.PrintStatementInColor($"\nThe Asset with ID {AssetToRemoveId} removed successfully.", ConsoleColor.Green);
+                ConsoleUI.DisplayReturnToMenuMessage("The asset could not be found");
+                InputHelper.PressKeyToContinue();
+                return;
+            }
+            else
+            {
+                _repository.RemoveAsset(assetToRemoveId);
+                Utilities.PrintStatementInColor($"\nThe Asset with ID {assetToRemoveId} removed successfully.", ConsoleColor.Green);
                 InputHelper.PressKeyToContinue();
             }
         }
@@ -80,7 +87,7 @@
             Console.Clear();
 
             // Initialize variable to hold the new asset
-            CompanyAsset NewAsset = new CompanyAsset();
+            CompanyAsset newAsset = new CompanyAsset();
 
             Utilities.PrintStatementInColor("You can quit at any point by entering \"Q\"", ConsoleColor.DarkYellow);
             Console.WriteLine("\nWhich kind of Company Asset would you like to add?");
@@ -88,38 +95,42 @@
 
             /* Get asset details from user */
             // Get and validate category input, accepting both number and name
-            string Category = InputHelper.GetValidatedStringInput("Enter a Category (number or name)", new List<string> { "1", "Laptop", "2", "Mobile" }, out bool isQuit);
+            string category = InputHelper.GetValidatedStringInput("Enter a Category (number or name)", new List<string> { "1", "Laptop", "2", "Mobile" }, out bool isQuit);
             if (isQuit)
             {
-                Utilities.PrintStatementInColor("\nReturning to the Company Asset Page", ConsoleColor.DarkCyan);
+                ConsoleUI.DisplayReturnToMenuMessage("No asset was created");
+                InputHelper.PressKeyToContinue();
                 return null;
             }
 
-            string BrandName = InputHelper.GetValidatedStringInput("Enter a Brand Name", out isQuit);
+            string brandName = InputHelper.GetValidatedStringInput("Enter a Brand Name", out isQuit);
             if (isQuit)
             {
-                Utilities.PrintStatementInColor("\nReturning to the Company Asset Page", ConsoleColor.DarkCyan);
+                ConsoleUI.DisplayReturnToMenuMessage("No asset was created");
+                InputHelper.PressKeyToContinue();
                 return null;
             }
 
-            string ModelName = InputHelper.GetValidatedStringInput("Enter a Model Name", out isQuit);
+            string modelName = InputHelper.GetValidatedStringInput("Enter a Model Name", out isQuit);
             if (isQuit)
             {
-                Utilities.PrintStatementInColor("\nReturning to the Company Asset Page", ConsoleColor.DarkCyan);
+                ConsoleUI.DisplayReturnToMenuMessage("No asset was created");
+                InputHelper.PressKeyToContinue();
                 return null;
             }
 
             // Get and validate purchase date, checking both format and if it's a future date
-            DateTime PurchaseDate = InputHelper.GetValidatedDateTimeInput("Purchase Date", out isQuit);
+            DateTime purchaseDate = InputHelper.GetValidatedDateTimeInput("Purchase Date", out isQuit);
             if (isQuit)
             {
-                Utilities.PrintStatementInColor("\nReturning to the Company Asset Page", ConsoleColor.DarkCyan);
+                ConsoleUI.DisplayReturnToMenuMessage("No asset was created");
+                InputHelper.PressKeyToContinue();
                 return null;
             }
 
             // Get and validate office
             bool isExistingOffice = false;
-            CompanyOffice ChosenOffice = null;
+            CompanyOffice chosenOffice = null;
 
             Console.WriteLine("Available Offices:");
             foreach (var office in offices)
@@ -132,25 +143,26 @@
                 bool isExistingOfficeName = false;
                 bool isExistingOfficeId = false;
 
-                string Office = InputHelper.GetValidatedStringInput("Enter an Office (name or id)", out isQuit);
+                string office = InputHelper.GetValidatedStringInput("Enter an Office (name or id)", out isQuit);
                 if (isQuit)
                 {
-                    Utilities.PrintStatementInColor("\nReturning to the Company Asset Page", ConsoleColor.DarkCyan);
+                    ConsoleUI.DisplayReturnToMenuMessage("No asset was created");
+                    InputHelper.PressKeyToContinue();
                     return null;
                 }
 
                 // Check if the office exists
-                isExistingOfficeName = offices.Any(o => o.Location.Equals(Office, StringComparison.OrdinalIgnoreCase));
-                isExistingOfficeId = offices.Any(o => o.OfficeId.ToString() == Office);
+                isExistingOfficeName = offices.Any(o => o.Location.Equals(office, StringComparison.OrdinalIgnoreCase));
+                isExistingOfficeId = offices.Any(o => o.OfficeId.ToString() == office);
 
                 if (isExistingOfficeName)
                 {
-                    ChosenOffice = offices.First(o => o.Location.Equals(Office, StringComparison.OrdinalIgnoreCase));
+                    chosenOffice = offices.First(o => o.Location.Equals(office, StringComparison.OrdinalIgnoreCase));
                     isExistingOffice = true;
                 }
                 else if (isExistingOfficeId)
                 {
-                    ChosenOffice = offices.First(o => o.OfficeId.ToString() == Office);
+                    chosenOffice = offices.First(o => o.OfficeId.ToString() == office);
                     isExistingOffice = true;
                 }
                 else
@@ -163,28 +175,29 @@
 
             if (isQuit)
             {
-                Utilities.PrintStatementInColor("\nReturning to the Company Asset Page", ConsoleColor.DarkCyan);
+                ConsoleUI.DisplayReturnToMenuMessage("No asset was created");
+                InputHelper.PressKeyToContinue();
                 return null;
             }
 
             // Get and validate product price
-            decimal PriceInUSD = 0;
-            decimal PriceInLocalCurrency = 0;
+            decimal priceInUSD = 0;
+            decimal priceInLocalCurrency = 0;
             bool isValidPrice = false;
 
             do
             {
-                string PriceInUSDInput = InputHelper.GetValidatedStringInput("Enter a Price in USD", out isQuit);
+                string priceInUSDInput = InputHelper.GetValidatedStringInput("Enter a Price in USD", out isQuit);
                 // Check for quit command
                 if (isQuit)
                 {
                     break;
                 }
                 // Check if input is a valid decimal
-                isValidPrice = InputHelper.TryParseDecimal(PriceInUSDInput, out PriceInUSD);
+                isValidPrice = InputHelper.TryParseDecimal(priceInUSDInput, out priceInUSD);
                 if (isValidPrice)
                 {
-                    PriceInLocalCurrency = Utilities.GetPriceInLocalCurrency(PriceInUSD, ChosenOffice.ExchangeRate);
+                    priceInLocalCurrency = Utilities.GetPriceInLocalCurrency(priceInUSD, chosenOffice.ExchangeRate);
                 }
                 else
                 {
@@ -194,33 +207,41 @@
             } while (!isValidPrice);
 
             // Check for quit command
-            if (isQuit) return null;
+            if (isQuit)
+            {
+                ConsoleUI.DisplayReturnToMenuMessage("The asset was not created");
+                InputHelper.PressKeyToContinue();
+                return null;
+            }
 
             // Create the appropriate asset based on category
 
-            string FormattedBrandName = string.Empty;
+            string formattedBrandName = string.Empty;
 
-            if (Category == "Laptop" || Category == "1")
+            if (category == "1") category = "Laptop";
+            else if (category == "2") category = "Mobile";
+
+            if (category == "Laptop")
             {
-                FormattedBrandName = Utilities.FormatStringInput(BrandName);
+                formattedBrandName = Utilities.FormatStringInput(brandName);
             }
             else
             {
-                FormattedBrandName = BrandName;
+                formattedBrandName = brandName;
             }
 
-            NewAsset = new CompanyAsset
+            newAsset = new CompanyAsset
             {
-                Category = Category,
-                BrandName = FormattedBrandName,
-                ModelName = Utilities.FormatStringInput(ModelName),
-                PurchaseDate = PurchaseDate,
-                PriceInUSD = PriceInUSD,
-                PriceInLocalCurrency = PriceInLocalCurrency,
-                OfficeId = ChosenOffice.OfficeId
+                Category = category,
+                BrandName = formattedBrandName,
+                ModelName = Utilities.FormatStringInput(modelName),
+                PurchaseDate = purchaseDate,
+                PriceInUSD = priceInUSD,
+                PriceInLocalCurrency = priceInLocalCurrency,
+                OfficeId = chosenOffice.OfficeId
             };
 
-            return NewAsset;
+            return newAsset;
         }
 
         // Update Company Asset
@@ -228,61 +249,71 @@
         {
             Utilities.PrintStatementInColor("Note that you cannot change the category of an asset, if it's wrong you need to delete it and create the asset from scratch.", ConsoleColor.DarkYellow);
             Utilities.PrintStatementInColor("\nYou can quit at any point by entering \"Q\"", ConsoleColor.DarkYellow);
-            string AssetId = InputHelper.GetValidatedStringInput("Enter the Asset ID of the Company Asset you wish to update", out bool isQuit);
+            string assetId = InputHelper.GetValidatedStringInput("Enter the Asset ID of the Company Asset you wish to update", out bool isQuit);
 
-            if (isQuit) return null;
+            if (isQuit)
+            {
+                ConsoleUI.DisplayReturnToMenuMessage("The asset was not updated");
+                InputHelper.PressKeyToContinue();
+                return null;
+            }
 
-            int parsedAssetId = int.Parse(AssetId);
+            int parsedAssetId = int.Parse(assetId);
 
             if (parsedAssetId < 0)
             {
-                Utilities.PrintStatementInColor("\nInvalid Asset ID entered. Returning to Menu.", ConsoleColor.Red);
+                ConsoleUI.DisplayReturnToMenuMessage("Invalid Asset ID entered");
+                InputHelper.PressKeyToContinue();
+
                 return null;
             }
             // Find the matching Asset
-            CompanyAsset AssetToUpdate = assets.FirstOrDefault(a => a.Id == parsedAssetId);
+            CompanyAsset assetToUpdate = assets.FirstOrDefault(a => a.Id == parsedAssetId);
 
-            if (AssetToUpdate == null)
+            if (assetToUpdate == null)
             {
-                Utilities.PrintStatementInColor("Asset not found. Update cancelled.", ConsoleColor.Red);
-                Utilities.PrintStatementInColor("Returning to the Menu.", ConsoleColor.Yellow);
+                ConsoleUI.DisplayReturnToMenuMessage("Asset not found");
+                InputHelper.PressKeyToContinue();
                 return null;
             }
 
             // Make it clear which Asset is being updated
-            Utilities.PrintStatementInColor($"Updating Asset {AssetToUpdate.Id}", ConsoleColor.Blue);
+            Utilities.PrintStatementInColor($"Updating Asset {assetToUpdate.Id}", ConsoleColor.Blue);
 
-            // Get new details for the Todo
+            // Get new details for the Asset
             Console.WriteLine("Enter new details for the Asset (Press Enter to keep Current value)");
             Utilities.PrintStatementInColor("Type 'Q' at any time to return to the main menu.", ConsoleColor.Yellow);
             Console.WriteLine("-------------------------------------------------");
 
-            string NewBrandName = InputHelper.GetValidatedStringInput("Enter a new Brand Name", AssetToUpdate.BrandName, out isQuit);
+            string newBrandName = InputHelper.GetValidatedStringInput("Enter a new Brand Name", assetToUpdate.BrandName, out isQuit);
             if (isQuit)
             {
-                Utilities.PrintStatementInColor("\nReturning to the Menu", ConsoleColor.DarkCyan);
+                ConsoleUI.DisplayReturnToMenuMessage("The asset was not updated");
+                InputHelper.PressKeyToContinue();
                 return null;
             }
 
-            string NewModelName = InputHelper.GetValidatedStringInput("Enter a new Model Name", AssetToUpdate.ModelName, out isQuit);
+            string newModelName = InputHelper.GetValidatedStringInput("Enter a new Model Name", assetToUpdate.ModelName, out isQuit);
             if (isQuit)
             {
-                Utilities.PrintStatementInColor("\nReturning to the Menu", ConsoleColor.DarkCyan);
+                ConsoleUI.DisplayReturnToMenuMessage("The asset was not updated");
+                InputHelper.PressKeyToContinue();
                 return null;
             }
 
-            DateTime NewPurchaseDate = InputHelper.GetValidatedDateTimeInput("Enter a new Purchase Date", AssetToUpdate.PurchaseDate, out isQuit);
+            DateTime newPurchaseDate = InputHelper.GetValidatedDateTimeInput("Enter a new Purchase Date", assetToUpdate.PurchaseDate, out isQuit);
             if (isQuit)
             {
-                Utilities.PrintStatementInColor("\nReturning to the Menu", ConsoleColor.DarkCyan);
+                ConsoleUI.DisplayReturnToMenuMessage("The asset was not updated");
+                InputHelper.PressKeyToContinue();
                 return null;
             }
 
-            string ChangeOfficeChoice = InputHelper.GetValidatedStringInput("Do you want to change which Company Office the Asset belongs to? Y / N", new List<string> { "Y", "N" }, out isQuit);
+            string changeOfficeChoice = InputHelper.GetValidatedStringInput("Do you want to change which Company Office the Asset belongs to? Y / N", new List<string> { "Y", "N" }, out isQuit);
 
-            CompanyOffice NewCompanyOffice = AssetToUpdate.Office;
+            CompanyOffice newCompanyOffice = assetToUpdate.Office;
 
-            if (ChangeOfficeChoice == "Y")
+            if (changeOfficeChoice == "Y")
             {
                 Console.WriteLine("Available Offices:");
                 foreach (var office in offices)
@@ -290,36 +321,37 @@
                     Utilities.PrintStatementInColor($"Office ID: {office.OfficeId} | Location: {office.Location}", ConsoleColor.Gray);
                 }
 
-                Utilities.PrintStatementInColor($"Current Office: {AssetToUpdate.OfficeId}, {AssetToUpdate.Office.Location}", ConsoleColor.DarkGray);
+                Utilities.PrintStatementInColor($"Current Office: {assetToUpdate.OfficeId}, {assetToUpdate.Office.Location}", ConsoleColor.DarkGray);
 
                 // Get and validate office
                 bool isExistingOffice = false;
-                CompanyOffice ChosenOffice = null;
+                CompanyOffice chosenOffice = null;
 
                 do
                 {
                     bool isExistingOfficeName = false;
                     bool isExistingOfficeId = false;
 
-                    string Office = InputHelper.GetValidatedStringInput("Enter a new Office (name or id)", out isQuit);
+                    string office = InputHelper.GetValidatedStringInput("Enter a new Office (name or id)", out isQuit);
                     if (isQuit)
                     {
-                        Utilities.PrintStatementInColor("\nReturning to the menu", ConsoleColor.DarkCyan);
+                        ConsoleUI.DisplayReturnToMenuMessage("The asset was not updated");
+                        InputHelper.PressKeyToContinue();
                         return null;
                     }
 
                     // Check if the office exists
-                    isExistingOfficeName = offices.Any(o => o.Location.Equals(Office, StringComparison.OrdinalIgnoreCase));
-                    isExistingOfficeId = offices.Any(o => o.OfficeId.ToString() == Office);
+                    isExistingOfficeName = offices.Any(o => o.Location.Equals(office, StringComparison.OrdinalIgnoreCase));
+                    isExistingOfficeId = offices.Any(o => o.OfficeId.ToString() == office);
 
                     if (isExistingOfficeName)
                     {
-                        ChosenOffice = offices.First(o => o.Location.Equals(Office, StringComparison.OrdinalIgnoreCase));
+                        chosenOffice = offices.First(o => o.Location.Equals(office, StringComparison.OrdinalIgnoreCase));
                         isExistingOffice = true;
                     }
                     else if (isExistingOfficeId)
                     {
-                        ChosenOffice = offices.First(o => o.OfficeId.ToString() == Office);
+                        chosenOffice = offices.First(o => o.OfficeId.ToString() == office);
                         isExistingOffice = true;
                     }
                     else
@@ -329,27 +361,27 @@
 
                 } while (!isExistingOffice);
 
-                NewCompanyOffice = ChosenOffice;
+                newCompanyOffice = chosenOffice;
             }
 
             // Get and validate product price
-            decimal PriceInUSD = AssetToUpdate.PriceInUSD;
-            decimal PriceInLocalCurrency = AssetToUpdate.PriceInLocalCurrency;
+            decimal priceInUSD = assetToUpdate.PriceInUSD;
+            decimal priceInLocalCurrency = assetToUpdate.PriceInLocalCurrency;
             bool isValidPrice = false;
 
             do
             {
-                string PriceInUSDInput = InputHelper.GetValidatedStringInput("Enter a Price in USD", AssetToUpdate.PriceInUSD.ToString(), out isQuit);
+                string priceInUSDInput = InputHelper.GetValidatedStringInput("Enter a Price in USD", assetToUpdate.PriceInUSD.ToString(), out isQuit);
                 // Check for quit command
                 if (isQuit)
                 {
                     break;
                 }
                 // Check if input is a valid decimal
-                isValidPrice = InputHelper.TryParseDecimal(PriceInUSDInput, out PriceInUSD);
+                isValidPrice = InputHelper.TryParseDecimal(priceInUSDInput, out priceInUSD);
                 if (isValidPrice)
                 {
-                    PriceInLocalCurrency = Utilities.GetPriceInLocalCurrency(PriceInUSD, NewCompanyOffice.ExchangeRate);
+                    priceInLocalCurrency = Utilities.GetPriceInLocalCurrency(priceInUSD, newCompanyOffice.ExchangeRate);
                 }
                 else
                 {
@@ -359,15 +391,15 @@
             } while (!isValidPrice);
 
 
-            AssetToUpdate.BrandName = Utilities.FormatStringInput(NewBrandName);
-            AssetToUpdate.ModelName = Utilities.FormatStringInput(NewModelName);
-            AssetToUpdate.PurchaseDate = NewPurchaseDate;
-            AssetToUpdate.PriceInUSD = PriceInUSD;
-            AssetToUpdate.PriceInLocalCurrency = PriceInLocalCurrency;
-            AssetToUpdate.OfficeId = NewCompanyOffice.OfficeId;
-            AssetToUpdate.Office = NewCompanyOffice;
+            assetToUpdate.BrandName = Utilities.FormatStringInput(newBrandName);
+            assetToUpdate.ModelName = Utilities.FormatStringInput(newModelName);
+            assetToUpdate.PurchaseDate = newPurchaseDate;
+            assetToUpdate.PriceInUSD = priceInUSD;
+            assetToUpdate.PriceInLocalCurrency = priceInLocalCurrency;
+            assetToUpdate.OfficeId = newCompanyOffice.OfficeId;
+            assetToUpdate.Office = newCompanyOffice;
 
-            return AssetToUpdate;
+            return assetToUpdate;
         }
 
         // Delete Company Asset
@@ -375,17 +407,19 @@
         {
 
             Utilities.PrintStatementInColor("You can quit at any point by entering \"Q\"", ConsoleColor.DarkYellow);
-            string AssetId = InputHelper.GetValidatedStringInput("Enter the Asset ID of the Company Asset you wish to delete", out bool isQuit);
+            string assetId = InputHelper.GetValidatedStringInput("Enter the Asset ID of the Company Asset you wish to delete", out bool isQuit);
 
             if (isQuit)
             {
-                Utilities.PrintStatementInColor("\nReturning to the Company Asset List", ConsoleColor.DarkCyan);
-                return -1;
+                ConsoleUI.DisplayReturnToMenuMessage("The asset was not removed");
+                InputHelper.PressKeyToContinue();
+                return -10;
             }
 
-            int parsedAssetId = int.Parse(AssetId);
+            int parsedAssetId = int.Parse(assetId);
             if (parsedAssetId < 0) {
-                Utilities.PrintStatementInColor("\nInvalid Asset ID entered. Returning to the Company Asset List", ConsoleColor.Red);
+                ConsoleUI.DisplayReturnToMenuMessage("Invalid Asset ID entered");
+                InputHelper.PressKeyToContinue();
                 return -1;
             }
             else
@@ -400,7 +434,7 @@
         {
 
             // Initialize variable to hold the new asset
-            CompanyAsset NewAsset = new CompanyAsset();
+            CompanyAsset newAsset = new CompanyAsset();
 
             Utilities.PrintStatementInColor("You can quit at any point by entering \"Q\"", ConsoleColor.DarkYellow);
             Console.WriteLine("\nWhich kind of Company Asset would you like to add?");
@@ -408,53 +442,57 @@
 
             /* Get asset details from user */
             // Get and validate category input, accepting both number and name
-            string Category = InputHelper.GetValidatedStringInput("Enter a Category (number or name)", new List<string> { "1", "Laptop", "2", "Mobile" }, out bool isQuit);
+            string category = InputHelper.GetValidatedStringInput("Enter a Category (number or name)", new List<string> { "1", "Laptop", "2", "Mobile" }, out bool isQuit);
             if (isQuit)
             {
-                Utilities.PrintStatementInColor("\nReturning to the Company Asset List", ConsoleColor.DarkCyan);
+                ConsoleUI.DisplayReturnToMenuMessage("The asset was not created");
+                InputHelper.PressKeyToContinue();
                 return null;
             }
 
-            string BrandName = InputHelper.GetValidatedStringInput("Enter a Brand Name", out isQuit);
+            string brandName = InputHelper.GetValidatedStringInput("Enter a Brand Name", out isQuit);
             if (isQuit)
             {
-                Utilities.PrintStatementInColor("\nReturning to the Company Asset List", ConsoleColor.DarkCyan);
+                ConsoleUI.DisplayReturnToMenuMessage("The asset was not created");
+                InputHelper.PressKeyToContinue();
                 return null;
             }
 
-            string ModelName = InputHelper.GetValidatedStringInput("Enter a Model Name", out isQuit);
+            string modelName = InputHelper.GetValidatedStringInput("Enter a Model Name", out isQuit);
             if (isQuit)
             {
-                Utilities.PrintStatementInColor("\nReturning to the Company Asset List", ConsoleColor.DarkCyan);
+                ConsoleUI.DisplayReturnToMenuMessage("The asset was not created");
+                InputHelper.PressKeyToContinue();
                 return null;
             }
 
             // Get and validate purchase date, checking both format and if it's a future date
-            DateTime PurchaseDate = InputHelper.GetValidatedDateTimeInput("Purchase Date", out isQuit);
+            DateTime purchaseDate = InputHelper.GetValidatedDateTimeInput("Purchase Date", out isQuit);
             if (isQuit)
             {
-                Utilities.PrintStatementInColor("\nReturning to the Company Asset List", ConsoleColor.DarkCyan);
+                ConsoleUI.DisplayReturnToMenuMessage("The asset was not created");
+                InputHelper.PressKeyToContinue();
                 return null;
             }
 
             // Get and validate product price
-            decimal PriceInUSD = 0;
-            decimal PriceInLocalCurrency = 0;
+            decimal priceInUSD = 0;
+            decimal priceInLocalCurrency = 0;
             bool isValidPrice = false;
 
             do
             {
-                string PriceInUSDInput = InputHelper.GetValidatedStringInput("Enter a Price in USD", out isQuit);
+                string priceInUSDInput = InputHelper.GetValidatedStringInput("Enter a Price in USD", out isQuit);
                 // Check for quit command
                 if (isQuit)
                 {
                     break;
                 }
                 // Check if input is a valid decimal
-                isValidPrice = InputHelper.TryParseDecimal(PriceInUSDInput, out PriceInUSD);
+                isValidPrice = InputHelper.TryParseDecimal(priceInUSDInput, out priceInUSD);
                 if (isValidPrice)
                 {
-                    PriceInLocalCurrency = Utilities.GetPriceInLocalCurrency(PriceInUSD, office.ExchangeRate);
+                    priceInLocalCurrency = Utilities.GetPriceInLocalCurrency(priceInUSD, office.ExchangeRate);
                 }
                 else
                 {
@@ -464,33 +502,41 @@
             } while (!isValidPrice);
 
             // Check for quit command
-            if (isQuit) return null;
+            if (isQuit)
+            {
+                ConsoleUI.DisplayReturnToMenuMessage("The asset was not created");
+                InputHelper.PressKeyToContinue();
+                return null;
+            }
 
             // Create the appropriate asset based on category
 
-            string FormattedBrandName = string.Empty;
+            string formattedBrandName = string.Empty;
 
-            if (Category == "Laptop" || Category == "1")
+            if (category == "1") category = "Laptop";
+            else if (category == "2") category = "Mobile";
+
+            if (category == "Laptop")
             {
-                FormattedBrandName = Utilities.FormatStringInput(BrandName);
+                formattedBrandName = Utilities.FormatStringInput(brandName);
             }
             else
             {
-                FormattedBrandName = BrandName;
+                formattedBrandName = brandName;
             }
 
-            NewAsset = new CompanyAsset
+            newAsset = new CompanyAsset
             {
-                Category = Category,
-                BrandName = FormattedBrandName,
-                ModelName = Utilities.FormatStringInput(ModelName),
-                PurchaseDate = PurchaseDate,
-                PriceInUSD = PriceInUSD,
-                PriceInLocalCurrency = PriceInLocalCurrency,
+                Category = category,
+                BrandName = formattedBrandName,
+                ModelName = Utilities.FormatStringInput(modelName),
+                PurchaseDate = purchaseDate,
+                PriceInUSD = priceInUSD,
+                PriceInLocalCurrency = priceInLocalCurrency,
                 OfficeId = office.OfficeId
             };
 
-            return NewAsset;
+            return newAsset;
         }
     }
 }

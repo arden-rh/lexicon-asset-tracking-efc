@@ -12,16 +12,16 @@ namespace AssetTrackingEFC
             }
 
             // Seed Company Offices
-            var Offices = GetSeededOffices(rates);
+            var offices = GetSeededOffices(rates);
 
-            dbContext.CompanyOffices.AddRange(Offices);
+            dbContext.CompanyOffices.AddRange(offices);
             dbContext.SaveChanges();
 
 
             // Seed Company Assets
-            var Assets = GetSeededAssets(Offices);
+            var assets = GetSeededAssets(offices);
 
-            dbContext.CompanyAssets.AddRange(Assets);
+            dbContext.CompanyAssets.AddRange(assets);
             dbContext.SaveChanges();
         }
 

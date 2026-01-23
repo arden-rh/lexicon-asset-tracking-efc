@@ -31,16 +31,16 @@ using MyDbContext dbContext = new MyDbContext();
 dbContext.Database.Migrate();
 
 // Initializing the client to get exchange rates
-ExchangeRateClient Client = new ExchangeRateClient();
+ExchangeRateClient client = new ExchangeRateClient();
 
 // Fetching exchange rates with USD as the base currency
-SpecificRates Rates = await Client.GetExchangeRatesWithBaseRateUSD();
+SpecificRates rates = await client.GetExchangeRatesWithBaseRateUSD();
 
 // Seeding the database with initial data (only if it's empty)
 string SeedMessage = string.Empty;
 try
 {
-    DbSeeder.Seed(dbContext, Rates);
+    DbSeeder.Seed(dbContext, rates);
     SeedMessage = "Database has been seeded successfully.";
 }
 catch (Exception ex)
@@ -49,10 +49,10 @@ catch (Exception ex)
 }
 
 // Creating a repository instance
-AssetRepository Repository = new AssetRepository(dbContext);
+AssetRepository repository = new AssetRepository(dbContext);
 
 // Creating an asset manager instance
-AssetManager AssetManager = new AssetManager(Repository);
+AssetManager assetManager = new AssetManager(repository);
 
 bool running = true;
 bool firstRun = true;
@@ -87,12 +87,12 @@ while (running)
     {
         case "1":
             // Company Asset Menu
-            ConsoleUI.HandleCompanyAssetMenu(AssetManager, Repository);
+            ConsoleUI.HandleCompanyAssetMenu(assetManager, repository);
             break;
 
         case "2":
             // Company Office Menu
-            ConsoleUI.HandleCompanyOfficeMenu(AssetManager, Repository);
+            ConsoleUI.HandleCompanyOfficeMenu(assetManager, repository);
             break;
         case "3":
             // Quit

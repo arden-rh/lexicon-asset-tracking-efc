@@ -26,7 +26,7 @@ namespace AssetTrackingEFC
         private static readonly HttpClient client = new HttpClient();
 
         // Default rates in case of API failure
-        public static readonly SpecificRates DefaultRates = new SpecificRates("USD", 0.75m, 9.13m);
+        public static readonly SpecificRates defaultRates = new SpecificRates("USD", 0.75m, 9.13m);
 
         public async Task<SpecificRates> GetExchangeRatesWithBaseRateUSD()
         {
@@ -37,13 +37,13 @@ namespace AssetTrackingEFC
                 if (response.IsSuccessStatusCode)
                 {
                     string JsonResponse = await response.Content.ReadAsStringAsync();
-                    PartialRateResponse Result = JsonSerializer.Deserialize<PartialRateResponse>(JsonResponse);
+                    PartialRateResponse result = JsonSerializer.Deserialize<PartialRateResponse>(JsonResponse);
 
-                    Result.Rates.TryGetValue("GBP", out decimal GBPRate);
-                    Result.Rates.TryGetValue("SEK", out decimal SEKRate);
+                    result.Rates.TryGetValue("GBP", out decimal GBPRate);
+                    result.Rates.TryGetValue("SEK", out decimal SEKRate);
 
                     // Return the successfully fetched rates
-                    return new SpecificRates(Result.BaseCode, GBPRate, SEKRate);
+                    return new SpecificRates(result.BaseCode, GBPRate, SEKRate);
 
                 }
                 else
@@ -59,7 +59,7 @@ namespace AssetTrackingEFC
             }
 
             // Return default rates in case of failure
-            return DefaultRates;
+            return defaultRates;
         }
 
     }
