@@ -17,13 +17,12 @@ namespace AssetTrackingEFC
             dbContext.CompanyOffices.AddRange(Offices);
             dbContext.SaveChanges();
 
+
             // Seed Company Assets
             var Assets = GetSeededAssets(Offices);
 
             dbContext.CompanyAssets.AddRange(Assets);
             dbContext.SaveChanges();
-
-
         }
 
         public static List<CompanyOffice> GetSeededOffices(SpecificRates rates)
@@ -75,7 +74,7 @@ namespace AssetTrackingEFC
                     Category = "Mobile",
                     BrandName = "Samsung",
                     ModelName = "Galaxy Tab S8",
-                    PurchaseDate = new DateTime(2023, 6, 5),
+                    PurchaseDate = new DateTime(2024, 10, 5),
                     PriceInUSD = 1100.00m,
                     PriceInLocalCurrency = 1100.00m * offices[0].ExchangeRate,
                     OfficeId = offices[0].OfficeId,
@@ -85,7 +84,7 @@ namespace AssetTrackingEFC
                     Category = "Laptop",
                     BrandName = "Apple",
                     ModelName = "MacBook Air",
-                    PurchaseDate = new DateTime(2023, 5, 25),
+                    PurchaseDate = new DateTime(2023, 3, 25),
                     PriceInUSD = 1359.00m,
                     PriceInLocalCurrency = 1359.00m * offices[1].ExchangeRate,
                     OfficeId = offices[1].OfficeId,
