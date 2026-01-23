@@ -11,20 +11,19 @@ using Microsoft.EntityFrameworkCore;
  * 
  */
 
-/* Instructions to set up the database for the first time:
- * Step 1. Download and install the required NuGet packages:
- * - Microsoft.EntityFrameworkCore
- * - Microsoft.EntityFrameworkCore.SqlServer
- * - Microsoft.EntityFrameworkCore.Tools
+/* Instructions to set up and run the application:
  * 
- * Step 2. Apply migrations to create the database:
- * - Open the Package Manager Console and run the following commands:
- * - Update-Database
+ * 1. Clone the repository
+ * 2. Open the solution in Visual Studio
+ * 3. Ensure that the connection string in MyDbContext.cs is correct for your SQL Server instance
+ * 4. Build the project (NuGet packages will restore automatically)
+ * 5. Run the application
+ *    - The database will be created automatically
+ *    - Migrations will be applied automatically
+ *    - Initial data will be seeded automatically
  * 
- * Step 3. Run the application to seed the database with initial data.
+ * That's it! No manual database setup required.
  */
-
-
 
 using MyDbContext dbContext = new MyDbContext();
 
@@ -38,22 +37,114 @@ ExchangeRateClient Client = new ExchangeRateClient();
 SpecificRates Rates = await Client.GetExchangeRatesWithBaseRateUSD();
 
 // Seeding the database with initial data (only if it's empty)
+string SeedMessage = string.Empty;
 try
 {
     DbSeeder.Seed(dbContext, Rates);
-    Console.WriteLine("Database seeded successfully.");
+    SeedMessage = "Database has been seeded successfully.";
 }
 catch (Exception ex)
 {
-    Console.WriteLine($"An error occurred while seeding the database: {ex.Message}");
+    SeedMessage = $"Database seeding failed: {ex.Message}";
 }
 
-// Querying and displaying the seeded data
-var assetsWithOffices = dbContext.CompanyAssets
-    .Include(a => a.Office)
-    .ToList();
+// Creating a repository instance
+AssetRepository Repository = new AssetRepository(dbContext);
 
-foreach (var asset in assetsWithOffices)
+// Creating an asset manager instance
+AssetManager AssetManager = new AssetManager(Repository);
+
+bool running = true;
+bool firstRun = true;
+
+/* Main loop */
+while (running)
 {
-    Console.WriteLine($"Asset: {asset.ModelName}, Office: {asset.Office.Location}");
+    Console.Clear();
+    if (firstRun)
+    {
+        firstRun = false;
+        ConsoleUI.DisplayWelcomeMessage();
+        Console.WriteLine(SeedMessage);
+    }
+    ConsoleUI.DisplayMainMenu();
+    string choice = InputHelper.GetUserInput("Enter your choice: ");
+
+    if (InputHelper.IsQuitCommand(choice))
+    {
+        running = false;
+        ConsoleUI.DisplayExitMessage();
+        continue;
+    }
+
+    if (string.IsNullOrWhiteSpace(choice))
+    {
+        ConsoleUI.DisplayInvalidOptionMessage();
+        continue;
+    }
+
+    var Assets = Repository.GetAllAssets();
+    var Offices = Repository.GetAllOffices();
+
+    switch (choice)
+    {
+        case "1":
+            // Show List of Company Assets
+            Console.Clear();
+            ConsoleUI.GetListOfAllCompanyAssets(Assets);
+            ConsoleUI.DisplayListMenu();
+            string listChoice = InputHelper.GetUserInput("Enter your choice: ");
+
+            switch (listChoice)
+            {
+                case "1":
+                    // logic here
+                    continue;
+                case "2":
+                // logic here
+                    continue;
+                case "3":
+                // logic here
+                    continue;
+                case "4":
+                    // logic here
+                    
+                    continue;
+                case "5":
+                    ConsoleUI.HandleCompanyAssetMenu(AssetManager, Repository);
+                    break;
+                case "6":
+                    break;
+
+                // logic here
+                case "Q":
+                // Quit
+                    running = false;
+                    ConsoleUI.DisplayExitMessage();
+                    break;
+
+                default:
+                    ConsoleUI.DisplayInvalidOptionMessage();
+                    break;
+            }
+            break;
+
+        case "2":
+            // Company Office Menu
+            ConsoleUI.HandleCompanyOfficeMenu(AssetManager, Repository);
+            break;
+        case "3":
+            // Quit
+            running = false;
+            ConsoleUI.DisplayExitMessage();
+            break;
+        case "Q":
+            // Quit
+            running = false;
+            ConsoleUI.DisplayExitMessage();
+            break;
+        default:
+            ConsoleUI.DisplayInvalidOptionMessage();
+            break;
+    }
 }

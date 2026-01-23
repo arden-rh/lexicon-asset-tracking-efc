@@ -9,9 +9,9 @@ namespace AssetTrackingEFC
     public static class InputHelper
     {
         // Error handling for empty input fields method
-        public static bool IsInputFieldEmpty(string Input)
+        public static bool IsInputFieldEmpty(string input)
         {
-            if (string.IsNullOrWhiteSpace(Input))
+            if (string.IsNullOrWhiteSpace(input))
             {
                 Console.ForegroundColor = ConsoleColor.Red;
                 Console.WriteLine($"Input cannot be empty. Please try again.");
@@ -21,22 +21,29 @@ namespace AssetTrackingEFC
             return false;
         }
 
-        public static string GetUserInput(string Prompt)
+        public static string GetUserInput(string prompt)
         {
-            Console.Write(Prompt);
+            Console.Write(prompt);
             return Console.ReadLine();
         }
 
-        // Check for quit command method
-        public static bool IsQuitCommand(string Input)
+        // Press any key to continue method
+        public static void PressKeyToContinue()
         {
-            return Input.Trim().Equals("Q", StringComparison.OrdinalIgnoreCase);
+            Console.WriteLine("\nPress any key to continue...");
+            Console.ReadKey();
+        }
+
+        // Check for quit command method
+        public static bool IsQuitCommand(string input)
+        {
+            return input.Trim().Equals("Q", StringComparison.OrdinalIgnoreCase);
         }
 
         // Try parse decimal method
-        public static bool TryParseDecimal(string Input, out decimal Result)
+        public static bool TryParseDecimal(string input, out decimal result)
         {
-            return Decimal.TryParse(Input, out Result);
+            return Decimal.TryParse(input, out result);
 
         }
 
@@ -47,78 +54,78 @@ namespace AssetTrackingEFC
         /// </summary>
 
         // Get validated DateTime input method
-        public static DateTime GetValidatedDateTimeInput(string FieldName, out bool IsQuit)
+        public static DateTime GetValidatedDateTimeInput(string fieldName, out bool isQuit)
         {
-            IsQuit = false;
-            DateTime InputDate;
+            isQuit = false;
+            DateTime inputDate;
 
             do
             {
-                Console.Write($"Enter a {FieldName} (YYYY-MM-DD): ");
+                Console.Write($"Enter a {fieldName} (YYYY-MM-DD): ");
                 string Input = Console.ReadLine().Trim();
 
                 // Check for quit command
                 if (IsQuitCommand(Input))
                 {
-                    IsQuit = true;
+                    isQuit = true;
                     return default;
                 }
                 // Error handling for empty input
                 if (IsInputFieldEmpty(Input)) continue;
-                
+
                 // Try to parse the date
-                if (!DateTime.TryParse(Input, out InputDate))
+                if (!DateTime.TryParse(Input, out inputDate))
                 {
-                    Utilities.PrintStatementInColor($"Invalid {FieldName}. Please enter a valid date.", ConsoleColor.Red);
+                    Utilities.PrintStatementInColor($"Invalid {fieldName}. Please enter a valid date.", ConsoleColor.Red);
                     continue;
                 }
                 // Check if the date is in the future
-                if (InputDate > DateTime.Now)
+                if (inputDate > DateTime.Now)
                 {
-                    Utilities.PrintStatementInColor($"{FieldName} cannot be in the future. Please enter a valid date.", ConsoleColor.Red);
+                    Utilities.PrintStatementInColor($"{fieldName} cannot be in the future. Please enter a valid date.", ConsoleColor.Red);
                     continue;
                 }
 
-                return InputDate;
+                return inputDate;
 
             } while (true);
         }
 
-        public static DateTime GetValidatedDateTimeInput(string FieldName, DateTime previousDate, out bool IsQuit)
+        public static DateTime GetValidatedDateTimeInput(string fieldName, DateTime previousDate, out bool isQuit)
         {
-            IsQuit = false;
-            DateTime InputDate;
+            isQuit = false;
+            DateTime inputDate;
 
             do
             {
-                Console.Write($"Enter a {FieldName}");
-                Utilities.PrintStatementInColor($"Current Value: {previousDate.ToString("yyyy-MM-dd")}", ConsoleColor.DarkGray);
+                Console.Write($"Enter a {fieldName}");
+                Utilities.PrintStatementInColor($"\nCurrent Value: {previousDate.ToString("yyyy-MM-dd")}", ConsoleColor.DarkGray);
                 Console.Write("New Date [YYYY-MM-DD]: ");
                 string Input = Console.ReadLine().Trim();
 
                 // Check for quit command
                 if (IsQuitCommand(Input))
                 {
-                    IsQuit = true;
+                    isQuit = true;
                     return default;
                 }
                 // Accept previous input if user presses Enter
                 if (string.IsNullOrWhiteSpace(Input)) return previousDate;
 
                 // Try to parse the date
-                if (!DateTime.TryParse(Input, out InputDate))
+                if (!DateTime.TryParse(Input, out inputDate))
                 {
-                    Utilities.PrintStatementInColor($"Invalid {FieldName}. Please enter a valid date.", ConsoleColor.Red);
+                    Utilities.PrintStatementInColor($"Invalid {fieldName}. Please enter a valid date.", ConsoleColor.Red);
                     continue;
                 }
                 // Check if the date is in the future
-                if (InputDate > DateTime.Now)
+                if (inputDate > DateTime.Now)
                 {
-                    Utilities.PrintStatementInColor($"{FieldName} cannot be in the future. Please enter a valid date.", ConsoleColor.Red);
+                    Utilities.PrintStatementInColor($"{fieldName} cannot be in the future. Please enter a valid date.", ConsoleColor.Red);
                     continue;
                 }
 
-                return InputDate;
+                return inputDate;
 
             } while (true);
         }
@@ -126,20 +133,20 @@ namespace AssetTrackingEFC
         // Get validated string input method
         // This method prompts the user for input, validates it, and checks for quit command,
         // returning the input or indicating if the user chose to quit.
-        public static string GetValidatedStringInput(string Prompt, out bool IsQuit)
+        public static string GetValidatedStringInput(string prompt, out bool isQuit)
         {
-            IsQuit = false;
+            isQuit = false;
             string Input = string.Empty;
 
             do
             {
-                Console.Write($"{Prompt}: ");
+                Console.Write($"{prompt}: ");
                 Input = Console.ReadLine().Trim();
 
                 // Check for quit command
                 if (IsQuitCommand(Input))
                 {
-                    IsQuit = true;
+                    isQuit = true;
                     return null;
                 }
 
@@ -155,20 +162,20 @@ namespace AssetTrackingEFC
         }
 
         // Get validated string input with specific valid inputs
-        public static string GetValidatedStringInput(string Prompt, List<string> ValidInputs, out bool IsQuit)
+        public static string GetValidatedStringInput(string prompt, List<string> validInputs, out bool isQuit)
         {
-            IsQuit = false;
+            isQuit = false;
             string Input = string.Empty;
 
             do
             {
-                Console.Write($"{Prompt}: ");
+                Console.Write($"{prompt}: ");
                 Input = Console.ReadLine().Trim();
 
                 // Check for quit command
                 if (IsQuitCommand(Input))
                 {
-                    IsQuit = true;
+                    isQuit = true;
                     return null;
                 }
                 // Error handling for empty input
@@ -177,7 +184,7 @@ namespace AssetTrackingEFC
                     continue;
                 }
 
-                foreach (string validInput in ValidInputs)
+                foreach (string validInput in validInputs)
                 {
                     if (Input.Equals(validInput, StringComparison.OrdinalIgnoreCase))
                     {
@@ -187,10 +194,10 @@ namespace AssetTrackingEFC
                 }
 
                 // Validate against the list of valid inputs
-                if (!ValidInputs.Contains(Input))
+                if (!validInputs.Contains(Input))
                 {
                     Console.ForegroundColor = ConsoleColor.Red;
-                    Console.WriteLine($"Invalid input. Please enter one of the following: {string.Join(" | ", ValidInputs)}");
+                    Console.WriteLine($"Invalid input. Please enter one of the following: {string.Join(" | ", validInputs)}");
                     Console.ForegroundColor = ConsoleColor.White;
                     continue;
                 }
@@ -200,14 +207,14 @@ namespace AssetTrackingEFC
         }
     
 
-        public static string GetValidatedStringInput(string Prompt, string previousInput, out bool IsQuit)
+        public static string GetValidatedStringInput(string prompt, string previousInput, out bool isQuit)
         {
-            IsQuit = false;
+            isQuit = false;
             string Input = string.Empty;
 
             do
             {
-                Console.WriteLine($"{Prompt}");
+                Console.WriteLine($"{prompt}");
                 Utilities.PrintStatementInColor($"Current Value: {previousInput}", ConsoleColor.DarkGray);
                 Console.Write("New Value: ");
                 Input = Console.ReadLine().Trim();
@@ -215,7 +222,7 @@ namespace AssetTrackingEFC
                 // Check for quit command
                 if (IsQuitCommand(Input))
                 {
-                    IsQuit = true;
+                    isQuit = true;
                     return null;
                 }
 

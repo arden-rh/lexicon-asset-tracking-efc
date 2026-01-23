@@ -69,5 +69,19 @@ namespace AssetTrackingEFC
                 .ToList();
         }
 
+        public CompanyOffice GetOfficeById(int officeId)
+        {
+            try
+            {
+                return _context.CompanyOffices
+                    .Include(o => o.Assets)
+                    .First(o => o.OfficeId == officeId);
+            }
+            catch (InvalidOperationException)
+            {
+                throw new ArgumentException("Office not found");
+            }
+        }
+
     }
 }

@@ -75,11 +75,11 @@ namespace AssetTrackingEFC
 
             if (IsLessThanThreeMonthsAway)
             {
-                return "ThreeMonths";
+                return "Red";
             }
             else if (IsLessThanSixMonthsAway)
             {
-                return "SixMonths";
+                return "Yellow";
             }
             else
             {
