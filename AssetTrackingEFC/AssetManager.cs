@@ -61,7 +61,7 @@
                 Utilities.PrintStatementInColor("\nThe asset could not be found, returning to menu.", ConsoleColor.Red);
             }
 
-            CompanyAsset AssetToRemove = Assets.FirstOrDefault(a => a.Id == AssetToRemoveId);
+            CompanyAsset AssetToRemove = _repository.GetAssetById(AssetToRemoveId);
 
 
             if (AssetToRemove != null)
@@ -492,6 +492,5 @@
 
             return NewAsset;
         }
-
     }
 }

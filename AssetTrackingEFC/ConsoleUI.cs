@@ -30,7 +30,7 @@ namespace AssetTrackingEFC
         // Display the main menu options
         public static void DisplayMainMenu()
         {
-            Console.WriteLine("\nMain Menu - Pick an option:");
+            Console.WriteLine("Main Menu - Pick an option:");
             Utilities.PrintStatementInColor("-------------------------------------------------", ConsoleColor.DarkYellow);
             Utilities.WriteColoredKey("(1) Company Assets Page", "1", ConsoleColor.DarkCyan);
             Utilities.WriteColoredKey("(2) Company Office Page", "2", ConsoleColor.DarkCyan);
@@ -46,7 +46,7 @@ namespace AssetTrackingEFC
             Utilities.WriteColoredKey("(1) Add a Company Asset", "1", ConsoleColor.DarkCyan);
             Utilities.WriteColoredKey("(2) Update a Company Asset", "2", ConsoleColor.DarkCyan);
             Utilities.WriteColoredKey("(3) Remove a Company Asset", "3", ConsoleColor.DarkCyan);
-            Utilities.WriteColoredKey("(4) Return to Main Menu", "4", ConsoleColor.DarkCyan);
+            Utilities.WriteColoredKey("(4) Return to Company Asset Page", "4", ConsoleColor.DarkCyan);
             Utilities.PrintStatementInColor("-------------------------------------------------", ConsoleColor.DarkMagenta);
         }
 
@@ -71,9 +71,9 @@ namespace AssetTrackingEFC
             Console.WriteLine("\nCompany Asset List Menu - Pick an option:");
             Utilities.PrintStatementInColor("-------------------------------------------------", ConsoleColor.DarkBlue);
             Utilities.WriteColoredKey("(1) Show Assets sorted by Date", "1", ConsoleColor.DarkCyan);
-            Utilities.WriteColoredKey("(2) Show Assets split by Office", "2", ConsoleColor.DarkCyan);
+            Utilities.WriteColoredKey("(2) Show only Yellow Assets", "2", ConsoleColor.DarkCyan);
             Utilities.WriteColoredKey("(3) Show only Red Assets", "3", ConsoleColor.DarkCyan);
-            Utilities.WriteColoredKey("(4) Show only Yellow Assets", "4", ConsoleColor.DarkCyan);
+            Utilities.WriteColoredKey("(4) Show Assets sorted by Office (Reset View)", "4", ConsoleColor.DarkCyan);
             Utilities.WriteColoredKey("(5) Add, Update or Delete Assets", "5", ConsoleColor.DarkCyan);
             Utilities.WriteColoredKey("(6) Return to Main Menu", "6", ConsoleColor.DarkCyan);
             Utilities.PrintStatementInColor("-------------------------------------------------", ConsoleColor.DarkBlue);
@@ -84,17 +84,67 @@ namespace AssetTrackingEFC
         {
             Console.WriteLine("\nCompany Office Menu - Pick an option:");
             Utilities.PrintStatementInColor("-------------------------------------------------", ConsoleColor.DarkBlue);
-            Utilities.WriteColoredKey("(1) Save Office Details", "1", ConsoleColor.DarkCyan);
-            Utilities.WriteColoredKey("(2) Add New Company Asset", "2", ConsoleColor.DarkCyan);
-            Utilities.WriteColoredKey("(3) Update a Company Asset", "3", ConsoleColor.DarkCyan);
-            Utilities.WriteColoredKey("(4) Remove a Company Asset", "4", ConsoleColor.DarkCyan);
-            Utilities.WriteColoredKey("(5) Return to Offices Page", "5", ConsoleColor.DarkCyan);
+            Utilities.WriteColoredKey("(1) Add New Company Asset", "1", ConsoleColor.DarkCyan);
+            Utilities.WriteColoredKey("(2) Update a Company Asset", "2", ConsoleColor.DarkCyan);
+            Utilities.WriteColoredKey("(3) Remove a Company Asset", "3", ConsoleColor.DarkCyan);
+            Utilities.WriteColoredKey("(4) Return to Offices Page", "4", ConsoleColor.DarkCyan);
             Utilities.PrintStatementInColor("-------------------------------------------------", ConsoleColor.DarkBlue);
         }
 
-        /*  */
+        /* Company Asset Menu */
 
         public static void HandleCompanyAssetMenu(AssetManager assetManager, AssetRepository repository)
+        {
+            bool inListMenu = true;
+            var Assets = repository.GetAllAssets();
+
+            while (inListMenu)
+            {
+                Console.Clear();
+                GetListOfAllCompanyAssets(Assets);
+                DisplayListMenu();
+
+                string listMenuChoice = InputHelper.GetUserInput("Enter your choice: ");
+                if (InputHelper.IsQuitCommand(listMenuChoice))
+                {
+                    return;
+                }
+
+                switch (listMenuChoice)
+                {
+                    case "1":
+                        // Sort by Purchase Date
+                        Assets = repository.GetAssetsSortedByPurchaseDate();
+                        break;
+                    case "2":
+                        // Filter to show only Yellow Assets
+                        Assets = repository.GetAllAssets().Where(a => Utilities.CalculateEndOfLife(a.PurchaseDate) == "Yellow").ToList();
+                        break;
+                    case "3":
+                        // Filter to show only Red Assets
+                        Assets = repository.GetAllAssets().Where(a => Utilities.CalculateEndOfLife(a.PurchaseDate) == "Red").ToList();
+                        break;
+                    case "4":
+                        Assets = repository.GetAllAssets(); // Reset to default view (sorted by Office then Date)
+                        break;
+                    case "5":
+                        HandleAssetManipulationMenu(assetManager, repository);
+                        Assets = repository.GetAllAssets(); // Refresh the asset list after manipulation
+                        break;
+                    case "6":
+                        inListMenu = false;
+                        break;
+                    default:
+                        DisplayInvalidOptionMessage();
+                        InputHelper.PressKeyToContinue();
+                        break;
+                }
+            }
+        }
+
+        /* Asset Manipulation Menu */
+
+        public static void HandleAssetManipulationMenu(AssetManager assetManager, AssetRepository repository)
         {
             bool inAssetMenu = true;
 
@@ -134,6 +184,8 @@ namespace AssetTrackingEFC
                 }
             }
         }
+
+        /* Company Office Menu */
 
         public static void HandleCompanyOfficeMenu(AssetManager assetManager, AssetRepository repository)
         {
@@ -203,18 +255,15 @@ namespace AssetTrackingEFC
                 switch (officeMenuChoice)
                 {
                     case "1":
-                        // Save Office Details functionality can be implemented here
-                        break;
-                    case "2":
                         assetManager.AddCompanyAssetToOffice(selectedOffice);
                         break;
-                    case "3":
+                    case "2":
                         assetManager.UpdateCompanyAsset();
                         break;
-                    case "4":
+                    case "3":
                         assetManager.RemoveCompanyAsset();
                         break;
-                    case "5":
+                    case "4":
                         inSelectedOfficeMenu = false;
                         break;
                     default:
@@ -223,7 +272,6 @@ namespace AssetTrackingEFC
                         break;
                 }
             }
-
         }
 
         /* Display lists of Company Offices and Assets */
@@ -247,7 +295,7 @@ namespace AssetTrackingEFC
         }
 
         // Display a formatted list of all company assets
-        public static void GetListOfAllCompanyAssets(List<CompanyAsset> assets, bool showIds = false)
+        public static void GetListOfAllCompanyAssets(List<CompanyAsset> assets, bool showIds = false, string sortBy = "Category")
         {
 
             if (assets.Count == 0)
@@ -309,8 +357,7 @@ namespace AssetTrackingEFC
         // Display a formatted list of company assets for a specific office
         public static void GetListOfOfficeAssetsByOffice(List<CompanyAsset> assets, CompanyOffice office)
         {
-            ;
-
+            
             if (assets.Count == 0)
             {
                 Console.WriteLine($"No assets found for office ID {office.OfficeId}.");

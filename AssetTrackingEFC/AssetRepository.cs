@@ -62,6 +62,14 @@ namespace AssetTrackingEFC
             }
         }
 
+        public List<CompanyAsset> GetAssetsSortedByPurchaseDate()
+        {
+            return _context.CompanyAssets
+                .Include(a => a.Office)
+                .OrderBy(a => a.PurchaseDate)
+                .ToList();
+        }
+
         public List<CompanyOffice> GetAllOffices()
         {
             return _context.CompanyOffices

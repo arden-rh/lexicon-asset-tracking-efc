@@ -65,7 +65,7 @@ while (running)
     {
         firstRun = false;
         ConsoleUI.DisplayWelcomeMessage();
-        Console.WriteLine(SeedMessage);
+        Console.WriteLine($"{SeedMessage}\n");
     }
     ConsoleUI.DisplayMainMenu();
     string choice = InputHelper.GetUserInput("Enter your choice: ");
@@ -83,50 +83,11 @@ while (running)
         continue;
     }
 
-    var Assets = Repository.GetAllAssets();
-    var Offices = Repository.GetAllOffices();
-
     switch (choice)
     {
         case "1":
-            // Show List of Company Assets
-            Console.Clear();
-            ConsoleUI.GetListOfAllCompanyAssets(Assets);
-            ConsoleUI.DisplayListMenu();
-            string listChoice = InputHelper.GetUserInput("Enter your choice: ");
-
-            switch (listChoice)
-            {
-                case "1":
-                    // logic here
-                    continue;
-                case "2":
-                // logic here
-                    continue;
-                case "3":
-                // logic here
-                    continue;
-                case "4":
-                    // logic here
-                    
-                    continue;
-                case "5":
-                    ConsoleUI.HandleCompanyAssetMenu(AssetManager, Repository);
-                    break;
-                case "6":
-                    break;
-
-                // logic here
-                case "Q":
-                // Quit
-                    running = false;
-                    ConsoleUI.DisplayExitMessage();
-                    break;
-
-                default:
-                    ConsoleUI.DisplayInvalidOptionMessage();
-                    break;
-            }
+            // Company Asset Menu
+            ConsoleUI.HandleCompanyAssetMenu(AssetManager, Repository);
             break;
 
         case "2":
@@ -134,11 +95,6 @@ while (running)
             ConsoleUI.HandleCompanyOfficeMenu(AssetManager, Repository);
             break;
         case "3":
-            // Quit
-            running = false;
-            ConsoleUI.DisplayExitMessage();
-            break;
-        case "Q":
             // Quit
             running = false;
             ConsoleUI.DisplayExitMessage();
