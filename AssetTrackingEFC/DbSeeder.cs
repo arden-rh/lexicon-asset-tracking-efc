@@ -45,7 +45,7 @@ namespace AssetTrackingEFC
                     Category = "Laptop",
                     BrandName = "Dell",
                     ModelName = "XPS 13",
-                    PurchaseDate = new DateTime(2022, 5, 15),
+                    PurchaseDate = new DateTime(2023, 5, 15),
                     PriceInUSD = 1200.00m,
                     PriceInLocalCurrency = 1200.00m * offices[0].ExchangeRate,
                     OfficeId = offices[0].OfficeId,
@@ -75,7 +75,7 @@ namespace AssetTrackingEFC
                     Category = "Mobile",
                     BrandName = "Samsung",
                     ModelName = "Galaxy Tab S8",
-                    PurchaseDate = new DateTime(2023, 9, 5),
+                    PurchaseDate = new DateTime(2023, 6, 5),
                     PriceInUSD = 1100.00m,
                     PriceInLocalCurrency = 1100.00m * offices[0].ExchangeRate,
                     OfficeId = offices[0].OfficeId,
@@ -85,12 +85,31 @@ namespace AssetTrackingEFC
                     Category = "Laptop",
                     BrandName = "Apple",
                     ModelName = "MacBook Air",
-                    PurchaseDate = new DateTime(2025, 2, 25),
+                    PurchaseDate = new DateTime(2023, 5, 25),
                     PriceInUSD = 1359.00m,
                     PriceInLocalCurrency = 1359.00m * offices[1].ExchangeRate,
                     OfficeId = offices[1].OfficeId,
                 },
-
+                new CompanyAsset
+                {
+                    Category = "Mobile",
+                    BrandName = "Apple",
+                    ModelName = "iPhone 13 Pro",
+                    PurchaseDate = new DateTime(2023, 2, 16),
+                    PriceInUSD = 1299.00m,
+                    PriceInLocalCurrency = 1299.00m * offices[0].ExchangeRate,
+                    OfficeId= offices[0].OfficeId,
+                },
+                new CompanyAsset
+                {
+                    Category = "Laptop",
+                    BrandName = "Lenovo",
+                    ModelName = "ThinkPad X1 Carbon",
+                    PurchaseDate = new DateTime(2023, 6, 12),
+                    PriceInUSD = 1429.00m,
+                    PriceInLocalCurrency = 1429.00m * offices[2].ExchangeRate,
+                    OfficeId = offices[2].OfficeId,
+                }
             };
         }
     }
